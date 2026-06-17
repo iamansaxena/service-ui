@@ -28,7 +28,7 @@ import {
   removePluginAction,
   addIntegrationAction,
   removeProjectIntegrationsByTypeAction,
-  enabledPluginSelector,
+  pluginByNameSelector,
 } from 'controllers/plugins';
 import { showModalAction } from 'controllers/modal';
 import {
@@ -116,12 +116,21 @@ const messages = defineMessages({
 });
 
 @connect(
-  (state, ownProps) => ({
-    projectId: projectIdSelector(state),
-    accountRole: userAccountRoleSelector(state),
-    userRole: activeProjectRoleSelector(state),
-    isEnabled: enabledPluginSelector(state, ownProps.instanceType),
-  }),
+  (state, ownProps) => {
+    const fromList = pluginByNameSelector(state, ownProps.instanceType);
+    const isEnabled =
+      ownProps.integrationTypeEnabled === false
+        ? false
+        : fromList != null
+          ? fromList.enabled !== false
+          : ownProps.integrationTypeEnabled !== false;
+    return {
+      projectId: projectIdSelector(state),
+      accountRole: userAccountRoleSelector(state),
+      userRole: activeProjectRoleSelector(state),
+      isEnabled,
+    };
+  },
   {
     showModalAction,
     removeProjectIntegrationsByTypeAction,
@@ -157,6 +166,7 @@ export class InstancesSection extends Component {
     title: PropTypes.string,
     pluginId: PropTypes.number,
     events: PropTypes.object,
+    integrationTypeEnabled: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -168,6 +178,7 @@ export class InstancesSection extends Component {
     title: '',
     pluginId: null,
     events: {},
+    integrationTypeEnabled: true,
   };
 
   constructor(props) {

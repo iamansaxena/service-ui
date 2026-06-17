@@ -26,6 +26,41 @@ module.exports = () => {
     console.log('========== Specify the PROXY_PATH variable in the .env file =========');
     process.exit(1);
   }
+
+  // Hybrid host API (bootRun): send /api/* straight to Spring on :8585 with /api stripped.
+  // Otherwise /api relies on Traefik file routes + host.docker.internal (easy to misconfigure).
+  const gatewayTarget = process.env.PROXY_PATH;
+  const apiDirect = process.env.PROXY_API_DIRECT;
+  const proxyRules = apiDirect
+    ? [
+        {
+          context: ['/api/'],
+          target: apiDirect,
+          pathRewrite: { '^/api': '' },
+          changeOrigin: true,
+          bypass(req) {
+            console.log(`proxy url (PROXY_API_DIRECT): ${req.url}`);
+          },
+        },
+        {
+          context: ['/composite', '/uat/'],
+          target: gatewayTarget,
+          changeOrigin: true,
+          bypass(req) {
+            console.log(`proxy url: ${req.url}`);
+          },
+        },
+      ]
+    : [
+        {
+          context: ['/composite', '/api/', '/uat/'],
+          target: gatewayTarget,
+          changeOrigin: true,
+          bypass(req) {
+            console.log(`proxy url: ${req.url}`);
+          },
+        },
+      ];
   return {
     devtool: 'eval-source-map',
     mode: 'development',
@@ -87,16 +122,7 @@ module.exports = () => {
       historyApiFallback: true,
       host: '0.0.0.0',
       port: 3000,
-      proxy: [
-        {
-          context: ['/composite', '/api/', '/uat/'],
-          target: process.env.PROXY_PATH,
-          changeOrigin: true,
-          bypass(req) {
-            console.log(`proxy url: ${req.url}`);
-          },
-        },
-      ],
+      proxy: proxyRules,
     },
   };
 };

@@ -54,6 +54,9 @@ export const URLS = {
     })}`,
   widgetPreview: (activeProject) => `${urlBase}${activeProject}/widget/preview`,
 
+  widgetStabilityStream: (activeProject, widgetId) =>
+    `${urlBase}${activeProject}/widget/${widgetId}/stability-stream`,
+
   dashboardWidget: (activeProject, dashboardId, widgetId) =>
     removeTrailingSlash(`${urlBase}${activeProject}/dashboard/${dashboardId}/${widgetId}`),
 

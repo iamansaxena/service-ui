@@ -25,8 +25,9 @@ import { ERROR_CANCELED, fetch } from 'common/utils/fetch';
 import { URLS } from 'common/urls';
 
 const FETCH_ISSUE_INTERVAL = 900000; // 15 min
+const TICKET_CACHE_VERSION = '2';
 
-const getStorageKey = (activeProject) => `${activeProject}_tickets`;
+const getStorageKey = (activeProject) => `${activeProject}_tickets_v${TICKET_CACHE_VERSION}`;
 
 const getStoredIssueData = (activeProject, btsProject, ticketId) => {
   const storageKey = getStorageKey(activeProject);
